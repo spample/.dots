@@ -2,5 +2,5 @@
 	path = misc/personalStuff
 	url = git@github.com:spample/personalStuff.git
 [submodule ".misc/portfolio"]
-	path = .misc/portfolio
+	path = misc/portfolio
 	url = git@github.com:spample/spample.github.io.git
