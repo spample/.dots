@@ -17,10 +17,9 @@ By: **Luis Gonzalez**
 
 > Most wallpapers made by [waneella](https://www.patreon.com/cw/waneella)
 
-<div align="center">
-    <h1>
-        Getting Started
-    </h1>
+<h1>
+    Getting Started
+</h1>
 </div>
 
 ### Update packages
