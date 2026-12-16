@@ -10,6 +10,9 @@ Item {
 
   readonly property MprisPlayer player: Mpris.players.values.length > 0 ? Mpris.players.values[0] : null
 
+  property var pendingSeekPlayer: null
+  property real pendingSeekPosition: -1
+
   readonly property real progress: {
     if (!root.hasDuration)
       return 0;
@@ -34,6 +37,35 @@ Item {
     onTriggered: {
       if (root.player)
         root.player.positionChanged();
+    }
+  }
+
+  Connections {
+    target: root.pendingSeekPlayer
+
+    function onIsPlayingChanged() {
+      const player = root.pendingSeekPlayer;
+
+      if (!player || root.pendingSeekPosition < 0)
+        return;
+
+      if (player.isPlaying)
+        return;
+
+      const target = root.pendingSeekPosition;
+
+      root.pendingSeekPosition = -1;
+      root.pendingSeekPlayer = null;
+
+      if (player.canSeek && player.positionSupported) {
+        console.log("Seeking to:", target);
+        player.position = target;
+      }
+
+      if (player.canPlay) {
+        console.log("Resuming playback");
+        player.play();
+      }
     }
   }
   Row {
@@ -171,13 +203,22 @@ Item {
           cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
 
           onClicked: mouse => {
+            if (root.pendingSeekPosition >= 0)
+              return;
+
             const fraction = Math.max(0, Math.min(1, mouse.x / seekArea.width));
 
             const targetSeconds = fraction * root.player.length;
 
-            console.log("Seeking to:", targetSeconds);
+            if (root.player.identity === "Mozilla zen" && root.player.isPlaying && root.player.canPause && root.player.canPlay) {
+              root.pendingSeekPlayer = root.player;
+              root.pendingSeekPosition = targetSeconds;
 
-            root.player.position = targetSeconds;
+              console.log("Pausing Zen before seeking");
+              root.player.pause();
+            } else {
+              root.player.position = targetSeconds;
+            }
           }
         }
       }
