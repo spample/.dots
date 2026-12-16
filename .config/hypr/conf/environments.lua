@@ -15,7 +15,10 @@ hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", 1)
 -- Force Qt Quick to use hardware acceleration via Vulkan
 hl.env("QMLSCENE_DEVICE", "vulkan")
 
---env = QT_AUTO_SCREEN_SCALE_FACTOR,1
+-- hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", 2)
+-- hl.env("QT_ENABLE_HIGHDPI_SCALING", 2)
+-- hl.env("QT_SCALE_FACTOR", 1.5)
+
 hl.env("GDK_SCALE", 1)
 hl.env("MOZ_ENABLE_WAYLAND", 1)
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")

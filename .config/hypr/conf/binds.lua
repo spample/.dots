@@ -3,13 +3,14 @@
 -- Finding keyboard-keys:  Use comman "wev"
 -- SUPER key
 local mainMod = "SUPER"
+--local term = "kitty --single-instance"
 local term = "kitty"
 local browser = "zen-browser"
 local fileManager = "nemo"
 -- Actions
 
 -- Open kitty terminal
-hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty"))
+hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd(term))
 
 -- Close current window
 hl.bind(mainMod .. " + " .. "Q", hl.dsp.window.close())
@@ -18,7 +19,7 @@ hl.bind(mainMod .. " + " .. "Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + " .. "M", hl.dsp.exit())
 
 -- Press Super + E to open a one-time floating Nemo
-hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd("nemo"))
+hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd(fileManager))
 
 -- Toggle between tiling and floating window
 hl.bind(mainMod .. " + " .. "T", hl.dsp.window.float())
@@ -37,7 +38,7 @@ hl.bind(mainMod .. " + " .. "P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + " .. "S", hl.dsp.layout("togglesplit"))
 
 -- Opens the browser
-hl.bind(mainMod .. " + " .. "B", hl.dsp.exec_cmd("zen-browser"))
+hl.bind(mainMod .. " + " .. "B", hl.dsp.exec_cmd(browser))
 
 -- Bind the shortcut to launch Kitty and execute Tuxedo
 hl.bind(mainMod .. " + " .. "W", hl.dsp.exec_cmd("kitty --class tuxedo_scratchpad -e tuxedo"))
