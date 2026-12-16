@@ -42,6 +42,7 @@ alias platio='source ~/.platformio/penv/bin/activate'
 alias gitAC='git add . && git commit -m'
 alias ls='ls -h --color=auto'
 alias conf='cd $HOME/.dots/.config/'
+alias i='sudo pacman --needed -S'
 
 # Example: pio-init Project-name --board seeed_xiao_esp32c3
 pio-init() {
