@@ -46,28 +46,54 @@ Item {
     function onIsPlayingChanged() {
       const player = root.pendingSeekPlayer;
 
-      if (!player || root.pendingSeekPosition < 0)
+      if (!player)
         return;
 
-      if (player.isPlaying)
+      console.log("[Seek] State changed:", player.isPlaying);
+      console.log("[Seek] Can play:", player.canPlay);
+
+      if (root.pendingSeekPosition < 0 || player.isPlaying)
         return;
 
-      const target = root.pendingSeekPosition;
-
-      root.pendingSeekPosition = -1;
-      root.pendingSeekPlayer = null;
-
-      if (player.canSeek && player.positionSupported) {
-        console.log("Seeking to:", target);
-        player.position = target;
+      if (!player.canSeek || !player.positionSupported) {
+        console.warn("[Seek] Player cannot seek");
+        resumeTimer.start();
+        return;
       }
 
-      if (player.canPlay) {
-        console.log("Resuming playback");
-        player.play();
-      }
+      console.log("[Seek] Seeking to:", root.pendingSeekPosition);
+
+      player.position = root.pendingSeekPosition;
+
+      // Schedule resume instead of calling play immediately.
+      resumeTimer.start();
     }
   }
+  Timer {
+    id: resumeTimer
+
+    interval: 50
+    repeat: false
+
+    onTriggered: {
+      const player = root.pendingSeekPlayer;
+
+      if (player) {
+        console.log("[Seek] Resume requested");
+        console.log("[Seek] Can play:", player.canPlay);
+
+        if (player.canPlay) {
+          player.play();
+        } else {
+          console.warn("[Seek] Cannot resume playback");
+        }
+      }
+
+      root.pendingSeekPlayer = null;
+      root.pendingSeekPosition = -1;
+    }
+  }
+
   Row {
     id: mediaLayout
     anchors.centerIn: parent
