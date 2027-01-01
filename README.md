@@ -43,7 +43,7 @@ makepkg -si
 ---
 ### apps I use
 ```bash
-sudo pacman -S --needed waybar hyprlock hypridle keyd mpd rmpc neovim rofi swaync qt6ct tmux wev kvantum networkmanager network-manager-applet nemo brightnessctl hyprpicker gimp gmic gimp-plugin-gmic ghostscript gsfonts mypaint-brushes imagemagick nodejs npm clang docker xorg-xhost ufw openssh unzip git base-devel fastfetch stow noto-fonts-emoji usbutils inetutils zip kicad kicad-library kicad-library-3d sl firefox kitty cmake vlc vlc-plugin-ffmpeg rofi-emoji bat p7zip unrar bluetui obsidian btop filezilla nvm pavucontrol evtest discord ruby tree alsa-utils nwg-look gnome-themes-extra nextcloud-client superfile tree-sitter-cli gnome-keyring libsecret seahorse zoxide wl-clipboard swappy grim slurp socat jq tailscale hyprpm swaybg quickshell qt6-declarative qt6-languageserver less
+sudo pacman -S --needed waybar hyprlock hypridle keyd mpd rmpc neovim rofi swaync qt6ct tmux wev kvantum networkmanager network-manager-applet nemo brightnessctl hyprpicker gimp gmic gimp-plugin-gmic ghostscript gsfonts mypaint-brushes imagemagick nodejs npm clang docker xorg-xhost ufw openssh unzip git base-devel fastfetch stow noto-fonts-emoji usbutils inetutils zip kicad kicad-library kicad-library-3d sl firefox kitty cmake vlc vlc-plugin-ffmpeg rofi-emoji bat p7zip unrar bluetui obsidian btop filezilla nvm pavucontrol evtest discord ruby tree alsa-utils nwg-look gnome-themes-extra nextcloud-client superfile tree-sitter-cli gnome-keyring libsecret seahorse zoxide wl-clipboard swappy grim slurp socat jq tailscale hyprpm swaybg quickshell qt6-declarative qt6-languageserver less fzf lazygit
 ```
 ```bash
 yay -S --needed wlogout gimp-plugin-resynthesizer docker-buildx webapp-manager zen-browser-bin clipse lazydocker ventoy-bin ventoy-bin ttf-vista-fonts onlyoffice-bin mpvpaper mpvpaper-stop-git python-pywal16
@@ -435,6 +435,25 @@ Rebuilt UKI
 ```bash
 sudo mkinitcpio -P
 ```
+
+## Tmux projects
+Install `fzf` and optionally `zoxide`. Press `Ctrl+b` then `f` to search
+running sessions, dotfiles, folders in `~/Projects`, Git projects directly
+under `~` and `~/.dots/misc`, and directories from zoxide history.
+Enter switches to a session or creates one in the selected directory.
+Use `Ctrl+b` then `F` for window search or `S` for the session tree.
+
+## Tmux popups
+Install the tools with `sudo pacman -S --needed lazygit superfile`.
+Each popup starts in the active pane's directory. Press `Ctrl+b` first.
+
+| Key | Popup | Close |
+| --- | --- | --- |
+| `g` | LazyGit | `q` |
+| `e` | Superfile | `Ctrl+c` |
+| `Space` | Temporary shell | `exit` or `Ctrl+d` |
+
+Use `Ctrl+b` then `G` for pane movement or `Alt+Space` to cycle layouts.
 
 ## Tmux plugins
 After linking the dotfiles, install the plugins with the bundled TPM.

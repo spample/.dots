@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -eu
+
+# Keep session IDs separate from display names, including for renamed sessions.
+declare -A seen=()
+rows=()
+while IFS=$'\t' read -r id name path; do
+    rows+=("$id"$'\t'"● $name   ${path/#"$HOME"/\~}")
+    seen["$path"]=1
+done < <(tmux list-sessions -F $'#{session_id}\t#{session_name}\t#{session_path}')
+
+add_directory() {
+    local path=$1
+    [[ -d $path && ! ${seen["$path"]+yes} ]] || return 0
+    seen["$path"]=1
+    rows+=("$path"$'\t'"  ${path/#"$HOME"/\~}")
+}
+
+add_directory "$HOME/.dots"
+for path in "$HOME"/Projects/* "$HOME"/*/.git "$HOME"/.dots/misc/*/.git; do
+    add_directory "${path%/.git}"
+done
+if command -v zoxide >/dev/null; then
+    while IFS= read -r path; do
+        add_directory "$path"
+    done < <(zoxide query -l)
+fi
+
+choice=$(printf '%s\n' "${rows[@]}" | fzf --delimiter=$'\t' --with-nth=2.. \
+    --layout=reverse --no-sort --no-multi --prompt='Project › ' --header='● running   Enter open   Esc cancel' \
+    --color='prompt:141,pointer:141,hl:75,hl+:75') || exit 0
+target=${choice%%$'\t'*}
+if [[ $target == /* ]]; then
+    # tmux reserves periods and colons. Keep unrelated same-name projects separate.
+    base=${target##*/}
+    base=${base//[.:]/_}
+    name=${base:-root}
+    n=2
+    while tmux has-session -t "=$name" 2>/dev/null; do
+        name="$base-$n"
+        ((n+=1))
+    done
+    target=$(tmux new-session -dP -F '#{session_id}' -s "$name" -c "$target")
+fi
+tmux switch-client -c "$1" -t "$target"
