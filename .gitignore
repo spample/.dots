@@ -3,6 +3,11 @@
 # Configs
 #
 ###########################################
+# Keep TPM in the repo and let it manage the other plugins locally.
+/.tmux/plugins/*
+!/.tmux/plugins/tpm/
+/.tmux/resurrect/
+
 # Clipse
 .config/clipse/tmp_files/
 .config/clipse/clipboard_history.json

@@ -436,15 +436,19 @@ Rebuilt UKI
 sudo mkinitcpio -P
 ```
 
-## Tmux-plugins temp fixes
-#### Remove empty directories
-```bash
-rm -rf ~/.tmux/plugins/tmux-resurrect ~/.tmux/plugins/tmux-continuum
-```
-#### Install again
+## Tmux plugins
+After linking the dotfiles, install the plugins with the bundled TPM.
+If an empty plugin directory is left over, remove it with `rmdir` first.
+
 ```bash
 ~/.tmux/plugins/tpm/bin/install_plugins
 ```
+
+Start tmux or reload a running server with `tmux source-file ~/.tmux.conf`.
+Press `Ctrl+b` then `Ctrl+s` to save or `Ctrl+b` then `Ctrl+r` to restore.
+Continuum uses the active status bar to save every 15 minutes and restores
+on server startup. Multiple tmux servers can disable automatic saves and restores.
+
 ## Disabling/Uninstalling SDDM/Display Manager
 #### Step 1. stop sddm from running
 ```bash
