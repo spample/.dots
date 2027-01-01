@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Category | keys | action. Keep shortcuts as text so browsing never runs them.
+if ! command -v fzf >/dev/null; then
+    tmux display-message 'Install fzf for search or run tmux list-keys for all bindings'
+    exit 0
+fi
+
+shortcuts() {
+    awk -F '|' '{
+        printf "\033[38;5;183m%-10s\033[0m \033[1;38;5;117m%-19s\033[0m %s\n", $1, $2, $3
+    }' <<'KEYS'
+Panes|Ctrl+h/j/k/l|Move in Neovim and tmux (← ↓ ↑ →)
+Panes|Ctrl+b v|Split side by side
+Panes|Ctrl+b s|Split top and bottom
+Panes|Ctrl+b z|Zoom or restore the active pane
+Panes|Ctrl+b Ctrl+Arrow|Resize the pane
+Panes|Ctrl+b q|Show pane numbers and pick one
+Panes|Ctrl+b ;|Return to the last pane
+Panes|Ctrl+b !|Move the pane to a new window
+Panes|Ctrl+b G|Enter pane movement mode
+Panes|Ctrl+b Alt+Space|Cycle layouts
+Panes|Ctrl+b x|Close the pane after confirmation
+Popups|Ctrl+b f|Find a project or switch sessions
+Popups|Ctrl+b g|Open LazyGit (q to quit)
+Popups|Ctrl+b D|Review Git changes in DiffBandit (q to quit)
+Popups|Ctrl+b e|Open Superfile (Ctrl+c to quit)
+Popups|Ctrl+b Space|Scratch shell (exit to close)
+Windows|Ctrl+b c|New window in the current directory
+Windows|Ctrl+b 1–9|Jump to a numbered window
+Windows|Ctrl+b n / p|Next / previous window
+Windows|Ctrl+b l|Return to the last window
+Windows|Ctrl+b ,|Rename the window
+Windows|Ctrl+b w|Browse the window tree
+Windows|Ctrl+b F|Find a window
+Windows|Ctrl+b &|Close the window after confirmation
+Sessions|Ctrl+b S|Browse the session tree
+Sessions|Ctrl+b ( / )|Previous / next session
+Sessions|Ctrl+b $|Rename the session
+Sessions|Ctrl+b d|Detach and keep the session running
+Sessions|Ctrl+b Alt+d|Choose a tmux client
+Sessions|Ctrl+b Ctrl+s|Save sessions with Resurrect
+Sessions|Ctrl+b Ctrl+r|Restore saved sessions
+Clipboard|Ctrl+b [|Enter copy mode and browse scrollback
+Clipboard|Mouse drag|Copy to Wayland clipboard
+Clipboard|Ctrl+b ]|Paste the latest tmux buffer
+Clipboard|Ctrl+b =|Choose a paste buffer
+Clipboard|Ctrl+b -|Delete the latest tmux buffer
+Copy mode|h / j / k / l|Move left / down / up / right
+Copy mode|v / V|Start a selection / select a line
+Copy mode|Ctrl+v|Toggle rectangular selection
+Copy mode|y or Enter|Copy to clipboard and leave copy mode
+Copy mode|/ or ?|Search forward or backward
+Copy mode|n / N|Repeat search / reverse direction
+Copy mode|Esc|Clear the selection
+Copy mode|q|Exit copy mode
+Tools|Ctrl+b Ctrl+l|Clear the shell screen
+Tools|Ctrl+b :|Open the tmux command prompt
+Tools|Ctrl+b R|Reload tmux configuration
+Tools|Ctrl+b I|Install plugins with TPM
+Tools|Ctrl+b U|Update plugins with TPM
+Help|Ctrl+b ?|Search this cheatsheet
+KEYS
+}
+
+shortcuts | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf \
+    --ansi --layout=reverse --no-sort --wrap --info=inline \
+    --prompt='Find › ' --header='Ctrl+b then key   •   ↑ ↓ browse   •   Enter / Esc close' \
+    --color='prompt:141,pointer:141,hl:221,hl+:221,header:245,bg+:237' >/dev/null
+case $? in 0|1|130) exit 0 ;; *) exit 2 ;; esac

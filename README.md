@@ -436,38 +436,6 @@ Rebuilt UKI
 sudo mkinitcpio -P
 ```
 
-## Tmux projects
-Install `fzf` and optionally `zoxide`. Press `Ctrl+b` then `f` to search
-running sessions, dotfiles, folders in `~/Projects`, Git projects directly
-under `~` and `~/.dots/misc`, and directories from zoxide history.
-Enter switches to a session or creates one in the selected directory.
-Use `Ctrl+b` then `F` for window search or `S` for the session tree.
-
-## Tmux popups
-Install the tools with `sudo pacman -S --needed lazygit superfile`.
-Each popup starts in the active pane's directory. Press `Ctrl+b` first.
-
-| Key | Popup | Close |
-| --- | --- | --- |
-| `g` | LazyGit | `q` |
-| `e` | Superfile | `Ctrl+c` |
-| `Space` | Temporary shell | `exit` or `Ctrl+d` |
-
-Use `Ctrl+b` then `G` for pane movement or `Alt+Space` to cycle layouts.
-
-## Tmux plugins
-After linking the dotfiles, install the plugins with the bundled TPM.
-If an empty plugin directory is left over, remove it with `rmdir` first.
-
-```bash
-~/.tmux/plugins/tpm/bin/install_plugins
-```
-
-Start tmux or reload a running server with `tmux source-file ~/.tmux.conf`.
-Press `Ctrl+b` then `Ctrl+s` to save or `Ctrl+b` then `Ctrl+r` to restore.
-Continuum uses the active status bar to save every 15 minutes and restores
-on server startup. Multiple tmux servers can disable automatic saves and restores.
-
 ## Disabling/Uninstalling SDDM/Display Manager
 #### Step 1. stop sddm from running
 ```bash

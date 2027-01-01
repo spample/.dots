@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Only read HEAD. Avoid scanning the working tree on each refresh.
+cd -- "$1" 2>/dev/null || exit 0
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) ||
+    branch=$(git rev-parse --short HEAD 2>/dev/null) || exit 0
+if (( ${#branch} > 24 )); then
+    branch="${branch:0:23}…"
+fi
+printf ' %s  \n' "${branch//#/##}"
