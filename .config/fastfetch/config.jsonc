@@ -1,8 +1,7 @@
 {
-  // Logo settings (uses your custom emblem)
   "logo": {
     "type": "file",
-    "source": "/home/spample/.dots/ASCII-folder/FGL_logo.ans",
+    "source": "~/.dots/ASCII-folder/FGL_logo.ans",
     "color": {
       "1": "#fa3250"
     },
@@ -10,137 +9,219 @@
       "top": 1
     }
   },
-  // Display formatting
   "display": {
-    "separator": " 󰑃  " // Icon to separate keys from values
+    "separator": " 󰑃  ",
+    "bar": {
+      "width": 10,
+      "char": {
+        "elapsed": "━",
+        "total": "─"
+      },
+      "border": {
+        "left": "",
+        "right": ""
+      },
+      "color": {
+        "total": "#626b7d"
+      }
+    },
+    "percent": {
+      "type": 11,
+      "color": {
+        "green": "#8bd5a1",
+        "yellow": "#f6c876",
+        "red": "#ff757d"
+      }
+    },
+    "temp": {
+      "color": {
+        "green": "#8bd5a1",
+        "yellow": "#f6c876",
+        "red": "#ff757d"
+      }
+    }
   },
-  // Main visual modules
   "modules": [
-    // 🌈 Top Rainbow Bar
-
-    "break",
-    "break",
-    "break",
-
     {
       "type": "custom",
-      "format": "\u001b[90m  \u001b[31m  \u001b[32m  \u001b[33m  \u001b[34m  \u001b[35m  \u001b[36m  \u001b[37m  \u001b[38m  \u001b[39m  \u001b[39m    \u001b[38m  \u001b[37m  \u001b[36m  \u001b[35m  \u001b[34m  \u001b[33m  \u001b[32m  \u001b[31m  \u001b[90m"
+      "format": "\u001b[90m  \u001b[31m  \u001b[32m  \u001b[33m  \u001b[34m  \u001b[35m  \u001b[36m  \u001b[37m  \u001b[97m  \u001b[96m  \u001b[95m  \u001b[94m  \u001b[94m  \u001b[95m  \u001b[96m  \u001b[97m  \u001b[37m  \u001b[36m  \u001b[35m  \u001b[34m  \u001b[33m  \u001b[32m  \u001b[31m  \u001b[90m\u001b[0m"
     },
-    // 🖥️ OS and Packages
     {
       "type": "os",
-      "key": " DISTRO",
+      "key": " DISTRO          ",
       "keyColor": "#f6ff45"
     },
     {
       "type": "kernel",
-      "key": "│ ┌ Kernel",
+      "key": "│ ┌ Kernel       ",
       "keyColor": "#f6ff45"
     },
     {
       "type": "packages",
-      "key": "│ ├󰏖 Packages",
+      "key": "│ ├󰏖 Packages     ",
       "keyColor": "#f6ff45"
     },
     {
       "type": "command",
-      "key": "│ ├ No Major Incident Since:",
+      "key": "│ ├󰚰 Last upgrade ",
       "keyColor": "#f6ff45",
-      "text": "birth=$(stat -c %W / 2>/dev/null); [ \"$birth\" -eq 0 ] && echo unknown || echo $(( ($(date +%s) - birth) / 86400 )) days"
+      "text": "sh \"${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/metrics.sh\" update"
+    },
+    {
+      "type": "disk",
+      "key": "│ ├ Incident-free",
+      "keyColor": "#f6ff45",
+      "folders": "/",
+      "format": "{days} days"
     },
     {
       "type": "shell",
-      "key": "│ └ Shell",
+      "key": "│ └ Shell        ",
       "keyColor": "#f6ff45"
     },
     "break",
-    // 🪟 Desktop and Appearance
     {
       "type": "wm",
-      "key": " DE/WM",
-      "keyColor": "#334eff"
+      "key": " WM              ",
+      "keyColor": "#80aaff"
     },
     {
-      "type": "wmtheme",
-      "key": "│ ┌󰉼 Theme",
-      "keyColor": "#334eff"
+      "type": "theme",
+      "key": "│ ┌󰉼 Theme        ",
+      "keyColor": "#80aaff"
     },
     {
       "type": "icons",
-      "key": "│ ├󰀻 Icons",
-      "keyColor": "#334eff"
-    },
-    {
-      "type": "terminalfont",
-      "key": "│ ├🗚 Term Font",
-      "keyColor": "#334eff"
+      "key": "│ ├󰀻 Icons        ",
+      "keyColor": "#80aaff"
     },
     {
       "type": "terminal",
-      "key": "│ ├ Terminal",
-      "keyColor": "#334eff"
+      "key": "│ ├ Terminal     ",
+      "keyColor": "#80aaff"
     },
     {
       "type": "command",
-      "key": "│ ├ Git User",
-      "keyColor": "#334eff",
+      "key": "│ └ Kitty Font   ",
+      "keyColor": "#80aaff",
+      "text": "awk '$1 == \"font_family\" {sub(/^[[:space:]]*font_family[[:space:]]+/, \"\"); family=$0} $1 == \"font_size\" {size=$2} END {if (family) print family (size ? \" (\" size \"pt)\" : \"\")}' \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf\" 2>/dev/null"
+    },
+    "break",
+    {
+      "type": "title",
+      "key": " IDENTITY        ",
+      "keyColor": "#e69aff",
+      "format": "{user-name}@{host-name}"
+    },
+    {
+      "type": "command",
+      "key": "│ ┌ Dotfiles     ",
+      "keyColor": "#e69aff",
+      "text": "sh \"${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/metrics.sh\" dots"
+    },
+    {
+      "type": "command",
+      "key": "│ ├ Git User     ",
+      "keyColor": "#e69aff",
       "text": "git config --global user.name || echo 'N/A'"
     },
     {
-      "type": "command",
-      "key": "│ └ Website",
-      "keyColor": "#334eff",
-      "text": "echo https://luisengr.dev"
+      "type": "custom",
+      "key": "│ └ Website      ",
+      "keyColor": "#e69aff",
+      "format": "https://luisengr.dev"
     },
     "break",
-    // 🧠 Hardware Info
     {
       "type": "host",
-      "key": "󰌢 SYSTEM",
+      "key": "󰌢 SYSTEM          ",
       "keyColor": "#32fa3c"
+    },
+    {
+      "type": "bios",
+      "key": "│ ┌󰍛 BIOS         ",
+      "keyColor": "#32fa3c",
+      "format": "{version} ({date})"
     },
     {
       "type": "cpu",
-      "key": "│ ┌󰻠 CPU",
-      "keyColor": "#32fa3c"
+      "key": "│ ├󰻠 CPU          ",
+      "keyColor": "#32fa3c",
+      "temp": {
+        "green": 60,
+        "yellow": 80
+      }
     },
     {
       "type": "gpu",
-      "key": "│ ├󰻑 GPU",
-      "format": "{2}",
-      "keyColor": "#32fa3c"
+      "key": "│ ├󰻑 GPU          ",
+      "keyColor": "#32fa3c",
+      "format": "{name}"
     },
     {
       "type": "display",
-      "key": "│ ├󰍹 Display",
+      "key": "│ ├󰍹 Display      ",
       "keyColor": "#32fa3c",
       "compactType": "original-with-refresh-rate"
     },
     {
       "type": "memory",
-      "key": "│ ├󰾆 Memory",
-      "keyColor": "#32fa3c"
+      "key": "│ ├󰾆 Memory       ",
+      "keyColor": "#32fa3c",
+      "format": "{percentage-bar} {percentage}  {used} / {total}"
+    },
+    {
+      "type": "swap",
+      "key": "│ ├󰓡 Swap         ",
+      "keyColor": "#32fa3c",
+      "format": "{percentage-bar} {percentage}  {used} / {total}"
+    },
+    {
+      "type": "disk",
+      "key": "│ ├󰋊 Disk (/)     ",
+      "keyColor": "#32fa3c",
+      "folders": "/",
+      "format": "{size-percentage-bar} {size-percentage}  {size-used} / {size-total}"
     },
     {
       "type": "uptime",
-      "key": "│ ├ Uptime",
+      "key": "│ ├ Uptime       ",
       "keyColor": "#32fa3c"
     },
     {
-      "type": "command",
-      "key": "│ ├󰓡 IP",
+      "type": "wifi",
+      "key": "│ ├ Wi-Fi        ",
       "keyColor": "#32fa3c",
-      "text": "hostname -i | awk '{print $1}'"
+      "format": "{ssid}  {signal-quality}"
+    },
+    {
+      "type": "localip",
+      "key": "│ ├󰓡 IP           ",
+      "keyColor": "#32fa3c",
+      "defaultRouteOnly": true,
+      "showPrefixLen": false,
+      "format": "{ipv4}"
+    },
+    {
+      "type": "powerprofile",
+      "key": "│ ├󰠠 Power profile",
+      "keyColor": "#32fa3c"
     },
     {
       "type": "battery",
-      "key": "│ └ Battery",
-      "keyColor": "#32fa3c"
+      "key": "│ ├ Battery      ",
+      "keyColor": "#32fa3c",
+      "format": "{capacity-bar} {capacity}  {status}"
     },
-    // 🌈 Bottom Rainbow Bar
+    {
+      "type": "command",
+      "key": "│ └ Health       ",
+      "keyColor": "#32fa3c",
+      "text": "sh \"${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/metrics.sh\" health"
+    },
     {
       "type": "custom",
-      "format": "\u001b[90m  \u001b[31m  \u001b[32m  \u001b[33m  \u001b[34m  \u001b[35m  \u001b[36m  \u001b[37m  \u001b[38m  \u001b[39m  \u001b[39m    \u001b[38m  \u001b[37m  \u001b[36m  \u001b[35m  \u001b[34m  \u001b[33m  \u001b[32m  \u001b[31m  \u001b[90m"
+      "format": "\u001b[90m  \u001b[31m  \u001b[32m  \u001b[33m  \u001b[34m  \u001b[35m  \u001b[36m  \u001b[37m  \u001b[97m  \u001b[96m  \u001b[95m  \u001b[94m  \u001b[94m  \u001b[95m  \u001b[96m  \u001b[97m  \u001b[37m  \u001b[36m  \u001b[35m  \u001b[34m  \u001b[33m  \u001b[32m  \u001b[31m  \u001b[90m\u001b[0m"
     }
   ]
 }

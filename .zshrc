@@ -213,7 +213,13 @@ zinit snippet https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/npm/npm.plu
 #  PROMPT & TOOLS
 #######################################
 eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/Nord-v2.json)"
-[[ $- == *i* ]] && fastfetch
+if [[ -o interactive ]]; then
+    if source "${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/fastfetch.zsh"; then
+        ff
+    else
+        command fastfetch
+    fi
+fi
 
 #######################################
 #   Keybinds
