@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Rofi script mode for desktop entries, actions, and explicit searches."""
+
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+from contextlib import redirect_stdout
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+sys.dont_write_bytecode = True
+from gi.repository import Gio, GioUnix, GLib
+
+state = Path(GLib.get_user_state_dir()) / "rofi"
+pins = state / "favorites"
+recent = state / "recent"
+incoming = os.getenv("ROFI_INFO", "")
+event = int(os.getenv("ROFI_RETV", "0"))
+
+
+def read(path):
+    return path.read_text().splitlines() if path.is_file() else []
+
+
+def save(path, items):
+    state.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(item + "\n" for item in items))
+    refresh()
+
+
+def clean(text):
+    return " ".join(text.replace("\x1f", " ").splitlines())
+
+
+def header(key, value):
+    print(f"\0{key}\x1f{clean(value)}")
+
+
+def row(label, info, icon, meta="", display=None):
+    fields = {"info": info, "icon": icon, "meta": meta}
+    if display:
+        fields["display"] = display
+    options = "\x1f".join(f"{key}\x1f{clean(value)}" for key, value in fields.items())
+    print(f"{clean(label)}\0{options}")
+
+
+def icon(app):
+    image = app.get_icon()
+    if isinstance(image, Gio.FileIcon):
+        return image.get_file().get_path()
+    if isinstance(image, Gio.ThemedIcon):
+        return image.get_names()[0]
+    return "application-x-executable"
+
+
+def applications(message=None):
+    header("prompt", "󰀻  Apps")
+    header("markup-rows", "true")
+    header("use-hot-keys", "true")
+    header(
+        "message", message or "Shift + Enter   Actions      Alt + P   Pin      ?   Help"
+    )
+    apps = {
+        a.get_id(): a for a in Gio.AppInfo.get_all() if a.should_show() and a.get_id()
+    }
+    favorites = read(pins)
+    history = read(Path(GLib.get_user_cache_dir()) / "rofi3.druncache")
+    ranked = [line.partition(" ")[2] for line in history]
+    ordered = (
+        favorites
+        + read(recent)
+        + ranked
+        + sorted(apps, key=lambda k: apps[k].get_name().casefold())
+    )
+    for key in dict.fromkeys(ordered):
+        app = apps.get(key)
+        if not app:
+            continue
+        name = app.get_name()
+        generic = app.get_generic_name() or ""
+        meta = " ".join([app.get_executable(), generic, *(app.get_keywords() or [])])
+        label = ("★  " if key in favorites else "") + html.escape(name)
+        if generic and generic.casefold() != name.casefold():
+            label += f'   <span size="small" alpha="70%">{html.escape(generic)}</span>'
+        row(name, key, icon(app), meta, label)
+
+
+def refresh():
+    """Publish a complete Rofi script response in one atomic rename."""
+    cache = Path(GLib.get_user_cache_dir()) / "rofi"
+    cache.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", dir=cache, delete=False) as output:
+        try:
+            with redirect_stdout(output):
+                header("data", "")
+                applications()
+            output.flush()
+            os.replace(output.name, cache / "apps")
+        finally:
+            Path(output.name).unlink(missing_ok=True)
+
+
+def windows(app):
+    if not os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
+        return
+    classes = {
+        app.get_id().removesuffix(".desktop").casefold(),
+        (app.get_startup_wm_class() or "").casefold(),
+    } - {""}
+    try:
+        clients = json.loads(
+            subprocess.check_output(["hyprctl", "-j", "clients"], timeout=1)
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return
+    for client in clients:
+        if client.get("mapped") and client["class"].casefold() in classes:
+            yield client
+
+
+def actions(app):
+    header("markup-rows", "false")
+    header("data", app.get_id())
+    header("message", html.escape(app.get_name()))
+    pin = "Unpin from favorites" if app.get_id() in read(pins) else "Pin to favorites"
+    row(pin, "pin", "starred")
+    for window in windows(app):
+        row("Focus  ·  " + window["title"], window["address"], icon(app))
+    row("Launch", "open", icon(app))
+    for action in app.list_actions():
+        row(app.get_action_name(action), "action:" + action, icon(app))
+    row("Back to applications", "back", "go-previous")
+
+
+def toggle(key):
+    favorites = read(pins)
+    if key in favorites:
+        favorites.remove(key)
+    else:
+        favorites.insert(0, key)
+    save(pins, favorites)
+    header("data", "")
+    applications()
+
+
+def handle_query(kind, value):
+    if kind == "url":
+        subprocess.Popen(
+            ["xdg-open", value], stdout=subprocess.DEVNULL, start_new_session=True
+        )
+    elif kind == "error":
+        applications(value)
+    else:
+        header("data", "result")
+        header("message", "Enter   Copy to clipboard")
+        swatch = f'<span foreground="{value}">████</span>   ' if kind == "color" else ""
+        header("markup-rows", "true")
+        row(swatch + value, value, "edit-copy")
+        row("Back to applications", "back", "go-previous")
+
+
+def main():
+    if event == 0 and sys.argv[1:] == ["--refresh"]:
+        return refresh()
+    context = os.getenv("ROFI_DATA", "")
+    text = os.getenv("ROFI_INPUT", sys.argv[1] if len(sys.argv) > 1 else "").strip()
+    if event == 0 or (context and incoming == "back"):
+        header("data", "")
+        return applications()
+    if context == "result":
+        if event == 1 and incoming:
+            subprocess.run(
+                ["wl-copy", "--", incoming], stdout=subprocess.DEVNULL, check=True
+            )
+        return
+    if not context and event in (1, 2):
+        if text.startswith("~/"):
+            folder = Path(text).expanduser()
+            if folder.is_dir():
+                return subprocess.Popen(
+                    ["xdg-open", str(folder)],
+                    stdout=subprocess.DEVNULL,
+                    start_new_session=True,
+                )
+            return applications("Folder not found")
+        if text == "?":
+            return applications(
+                "= 24 * 7    ·    10 km to mi    ·    #ff8040    ·    g / yt / gh + search"
+            )
+        from queries import query
+
+        result = query(text)
+        if result:
+            return handle_query(*result)
+    key = context or incoming
+    app = GioUnix.DesktopAppInfo.new(key) if key.endswith(".desktop") else None
+    if not app:
+        header("data", "")
+        return applications("No match. Try ? for search shortcuts.")
+    if event == 11 or (context and incoming == "pin"):
+        return toggle(key)
+    if event == 10:
+        return actions(app)
+    if event != 1:
+        header("data", "")
+        return applications()
+    if context and re.fullmatch("0x[0-9a-fA-F]+", incoming):
+        target = f'hl.dsp.focus({{ window = "address:{incoming}" }})'
+        subprocess.run(
+            ["hyprctl", "dispatch", target], stdout=subprocess.DEVNULL, check=True
+        )
+        return
+    # Rofi reads stdout until EOF. Never pass the script pipe to a launched app.
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    if context:
+        if incoming.startswith("action:") and incoming[7:] in app.list_actions():
+            app.launch_action(incoming[7:], None)
+        elif incoming == "open":
+            app.launch([], None)
+        else:
+            return
+    else:
+        app.launch([], None)
+    save(recent, [key] + [item for item in read(recent) if item != key][:19])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (GLib.Error, OSError, subprocess.CalledProcessError) as error:
+        if event == 0:
+            sys.exit(str(error))
+        subprocess.run(["notify-send", "Rofi", str(error)], check=False)

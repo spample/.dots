@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+root="${XDG_CONFIG_HOME:-$HOME/.config}/rofi"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+index="$cache/rofi/apps"
+
+# Rofi calls the script once to populate the list, then again for each action.
+if [[ $1 == --apps ]]; then
+    shift
+    if [[ $ROFI_RETV == 0 && -s $index ]]; then
+        exec cat "$index"
+    fi
+    exec "$root/apps" "$@"
+fi
+
+if [[ $1 == --refresh ]]; then
+    exec "$root/apps" --refresh
+fi
+
+index_current() {
+    local state="${XDG_STATE_HOME:-$HOME/.local/state}/rofi" dir file
+    local -a dirs
+    [[ -s $index && $index -nt $root/apps && $index -nt $root/menu ]] || return 1
+    for file in "$state" "$state/favorites" "$state/recent" "$cache/rofi3.druncache"; do
+        [[ $file -nt $index ]] && return 1
+    done
+    IFS=: read -ra dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    for dir in "${XDG_DATA_HOME:-$HOME/.local/share}" "${dirs[@]}"; do
+        # Directory times catch installs/removals, file times catch in-place edits.
+        for file in "$dir/applications" "$dir/applications/"*.desktop; do
+            [[ $file -nt $index ]] && return 1
+        done
+    done
+    return 0
+}
+
+# Pass any Rofi arguments through, defaulting to the application launcher.
+if (( $# == 0 )); then
+    if index_current || "$root/apps" --refresh; then
+        set -- -modes "apps:'$root/menu' --apps,run,filebrowser,window" \
+            -show apps -kb-accept-alt "" \
+            -kb-custom-1 Shift+Return,F2 -kb-custom-2 Alt+p,F3
+    else
+        set -- -show drun
+    fi
+    set -- "$@" -sidebar-mode -theme-str 'prompt { enabled: false; } mode-switcher { enabled: true; }'
+fi
+
+palette="$cache/wal/colors"
+theme=()
+if [[ -r $palette ]] && mapfile -t colors < "$palette"; then
+    # Only interpolate complete hex colors into Rasi.
+    hex='^#[[:xdigit:]]{6}$'
+    if [[ ${colors[0]} =~ $hex && ${colors[7]} =~ $hex &&
+          ${colors[4]} =~ $hex ]]; then
+        theme=(-theme-str "* {
+            surface: ${colors[0]};
+            glass: ${colors[0]}e8;
+            ink: ${colors[7]};
+            trim: ${colors[7]}30;
+            panel: ${colors[7]}12;
+            muted: ${colors[7]}bf;
+            selection: ${colors[4]}55;
+            glow: ${colors[4]}aa;
+        }")
+    fi
+fi
+
+exec rofi "${theme[@]}" "$@"

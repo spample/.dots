@@ -27,9 +27,8 @@ hl.bind(mainMod .. " + " .. "T", hl.dsp.window.float())
 -- Open the window in fullscreen
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
 
--- Open rofi
---bind = $mainMod, SPACE, exec, rofi -show drun # Open rofi
-hl.bind(mainMod .. " + " .. "SPACE", hl.dsp.exec_cmd("~/.config/rofi/launchers/type-7/launcher.sh"))
+-- Open the Pywal app launcher
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/rofi/menu"))
 
 -- dwindle
 hl.bind(mainMod .. " + " .. "P", hl.dsp.window.pseudo())

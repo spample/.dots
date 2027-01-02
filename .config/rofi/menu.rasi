@@ -1,0 +1,120 @@
+* {
+    /* Defaults for direct rofi calls and fresh installs. */
+    surface: #0e1020;
+    glass: #0e1020e8;
+    ink: #c2c3c7;
+    trim: #c2c3c730;
+    panel: #c2c3c712;
+    muted: #c2c3c7bf;
+    selection: linear-gradient(to right, #a02c4a68, #2143a340);
+    sheen: linear-gradient(to right, #a02c4a22, #2143a30a);
+    glow: #a02c4aaa;
+
+    font: "FiraCode Nerd Font 11";
+    background-color: transparent;
+    text-color: @ink;
+    border-color: @trim;
+    spacing: 0px;
+}
+
+window {
+    width: calc(600px min 92%);
+    background-color: @glass;
+    border: 1px;
+    border-radius: 22px;
+    padding: 16px;
+}
+
+mainbox {
+    children: [ inputbar, listview, message, mode-switcher ];
+    spacing: 14px;
+}
+
+inputbar {
+    children: [ textbox-search, prompt, entry, num-filtered-rows ];
+    background-color: @panel;
+    background-image: @sheen;
+    border-radius: 14px;
+    padding: 14px 16px;
+    spacing: 14px;
+}
+
+textbox-search {
+    str: " ";
+    font: "FiraCode Nerd Font 16";
+    expand: false;
+    vertical-align: 0.5;
+}
+
+prompt { vertical-align: 0.5; }
+
+entry {
+    font: "FiraCode Nerd Font 13";
+    placeholder: "Search…";
+    placeholder-color: @muted;
+    vertical-align: 0.5;
+}
+
+num-filtered-rows {
+    font: "FiraCode Nerd Font Bold 10";
+    vertical-align: 0.5;
+    background-color: @panel;
+    padding: 1px 10px;
+    border-radius: 12px;
+}
+
+message { padding: 0px 6px; }
+
+textbox {
+    font: "FiraCode Nerd Font 9";
+    text-color: @muted;
+    horizontal-align: 0.5;
+}
+
+listview {
+    lines: 7;
+    columns: 1;
+    fixed-height: true;
+    spacing: 3px;
+    scrollbar: false;
+}
+
+element {
+    padding: 9px 16px;
+    spacing: 16px;
+    border-radius: 12px;
+    border: 1px;
+    border-color: transparent;
+}
+
+element selected {
+    background-image: @selection;
+    border-color: @glow;
+}
+
+element-icon { size: 30px; }
+
+element-text {
+    vertical-align: 0.5;
+    highlight: bold underline;
+}
+
+mode-switcher {
+    enabled: false;
+    border: 1px 0px 0px;
+    padding: 14px 0px 0px;
+    spacing: 6px;
+}
+
+button {
+    font: "FiraCode Nerd Font Medium 10";
+    text-color: @muted;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button selected {
+    background-color: @ink;
+    text-color: @surface;
+}

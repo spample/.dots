@@ -65,3 +65,12 @@ hl.window_rule({
 --  match:class = ^(discord)$
 --  opacity = 0.85 0.75
 --}
+
+-- Rofi draws rounded corners inside a full-screen transparent layer.
+hl.layer_rule({
+	name = "rofi",
+	match = { namespace = "^rofi$" },
+	blur = true,
+	ignore_alpha = 0.1,
+	animation = "popin 96%",
+})

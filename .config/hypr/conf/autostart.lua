@@ -2,6 +2,8 @@
 
 -- Autostart
 hl.on("hyprland.start", function()
+	-- Prepare the app list before the first Super+Space.
+	hl.exec_cmd("~/.config/rofi/menu --refresh")
 	hl.exec_cmd("/usr/bin/kdeconnect-indicator")
 	hl.exec_cmd("/lib/kdeconnectd")
 	hl.exec_cmd("hypridle")
