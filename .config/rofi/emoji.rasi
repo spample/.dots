@@ -1,0 +1,35 @@
+@import "menu.rasi"
+
+prompt { enabled: false; }
+entry { placeholder: "Search emoji…"; }
+
+listview {
+    columns: 8;
+    lines: 6;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: false;
+    dynamic: true;
+    spacing: 5px;
+}
+
+element {
+    padding: 10px 0px;
+    children: [ element-text ];
+}
+
+element-text {
+    font: "Noto Sans 24";
+    horizontal-align: 0.5;
+    highlight: none;
+}
+
+element normal active {
+    background-color: @panel;
+    border-color: @trim;
+}
+
+message {
+    padding: 12px 0px 0px;
+    border: 1px 0px 0px;
+}

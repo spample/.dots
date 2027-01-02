@@ -9,11 +9,10 @@
 
 namespace launcher {
 namespace fs = std::filesystem;
-using List = std::vector<string>;
 static const auto state = fs::path(g_get_user_state_dir()) / "rofi";
 static const auto cache = fs::path(g_get_user_cache_dir());
 
-static List lines(const fs::path &path) {
+List lines(const fs::path &path) {
     std::ifstream file(path);
     List result;
     for (string line; std::getline(file, line);)
@@ -29,7 +28,7 @@ static void write_file(const fs::path &path, const string &contents) {
         throw std::runtime_error(error->message);
 }
 
-static void save(const fs::path &path, const List &items) {
+void save(const fs::path &path, const List &items) {
     string contents;
     for (const auto &id : items)
         contents += id + '\n';

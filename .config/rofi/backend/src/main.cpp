@@ -61,6 +61,10 @@ int main(int argc, char **argv) {
     std::setlocale(LC_ALL, "");
     const int event = std::atoi(g_getenv("ROFI_RETV") ? g_getenv("ROFI_RETV") : "0");
     try {
+        if (argc >= 2 && std::string_view(argv[1]) == "--emoji") {
+            std::cout << launcher::emoji_picker(event).bytes;
+            return 0;
+        }
         if (event == 0 && argc == 2 && std::string_view(argv[1]) == "--refresh") {
             launcher::refresh();
         } else {

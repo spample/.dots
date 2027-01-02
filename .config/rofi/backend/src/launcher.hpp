@@ -1,7 +1,9 @@
 #pragma once
+#include <filesystem>
 #include <gio/gdesktopappinfo.h>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace launcher {
 using std::string;
@@ -17,6 +19,10 @@ struct Menu {
              string_view display = {});
 };
 
+using List = std::vector<string>;
+List lines(const std::filesystem::path &path);
+void save(const std::filesystem::path &path, const List &items);
+Menu emoji_picker(int event);
 Menu applications(string_view message = {});
 Menu refresh();
 Menu handle_app(int event, const string &context, const string &info);

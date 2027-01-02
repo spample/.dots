@@ -85,3 +85,14 @@ ROFI_RETV=1 ROFI_DATA=result ROFI_INFO=-40 "$backend"
 check_call '-- -40'
 query 'gh rofi & c++'; check_call 'https://github.com/search?q=rofi+%26+c%2B%2B'
 query '~/My Folder'; check_call "$HOME/My Folder"
+
+if [[ -r /usr/share/rofi-emoji/all_emojis.txt ]]; then
+    ROFI_RETV=10 ROFI_INFO=🦄 "$backend" --emoji > "$HOME/response"
+    expect 'pinned favorites'
+    ROFI_RETV=1 ROFI_INFO=👩‍💻 "$backend" --emoji
+    check_call '-- 👩‍💻'
+    "$backend" --emoji > "$HOME/response"
+    expect ' recent'
+    ROFI_RETV=10 ROFI_INFO=🦄 "$backend" --emoji > "$HOME/response"
+    [[ ! -s "$XDG_STATE_HOME/rofi/emoji/favorites" ]]
+fi

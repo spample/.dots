@@ -91,7 +91,7 @@ hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "S", hl.dsp.exec_cmd('grim -g "$
 hl.bind("SUPER" .. " + " .. "V", hl.dsp.exec_cmd("kitty --class clipse -e 'clipse'"))
 
 -- emoji picker
--- hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "E", hl.dsp.exec_cmd("rofi -modi emoji -show emoji -emoji-format ' { emoji } { name } '"))
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("~/.config/rofi/emoji"))
 
 -- Move focus with mainMod + arrow keys
 --

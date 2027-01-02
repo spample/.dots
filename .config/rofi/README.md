@@ -4,6 +4,20 @@
 use the arrow keys to select a match, then press Enter. Escape closes the menu.
 Click a tab or use Ctrl+Tab to cycle through Apps, Run, Files and Windows.
 
+## Emoji picker
+
+Press **Super + Shift + E** or run `~/.config/rofi/emoji`. Search by partial
+name or keyword, move with the arrow keys and press Enter to copy. Paste
+with your application's usual shortcut. Escape closes without copying.
+
+**Alt + P** or **F3** pins or unpins the selected emoji. Pins appear first,
+then the last 24 distinct selections. Search for `pinned` or `recent` to
+filter them. State lives under `~/.local/state/rofi/emoji` by default.
+
+The C++ picker reads the `rofi-emoji` database on demand. Its grid uses
+`emoji.rasi`, Noto Sans and Noto Color Emoji. Clipboard copying uses
+`wl-copy`. The Apps launcher never loads the emoji database.
+
 ## Apps
 
 Press **Shift+Enter** or **F2** on an app for its desktop actions. This menu

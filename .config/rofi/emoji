@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+root="${XDG_CONFIG_HOME:-$HOME/.config}/rofi"
+backend="$root/backend/build/rofi-apps"
+if [[ ! -x $backend || ! -r /usr/share/rofi-emoji/all_emojis.txt ]]; then
+    exec "$root/menu" -modes emoji -show emoji -emoji-mode copy
+fi
+
+exec "$root/menu" -theme "$root/emoji.rasi" -no-show-icons -matching normal -no-sort \
+    -modes "picker:'$backend' --emoji" -show picker \
+    -kb-move-char-back Control+b -kb-move-char-forward Control+f \
+    -kb-row-left Left -kb-row-right Right -kb-custom-1 Alt+p,F3
